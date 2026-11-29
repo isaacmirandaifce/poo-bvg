@@ -1,6 +1,6 @@
 # Projeto 4 — Módulo de Auditoria de Transações Bancárias (SecureBank Pro)
 
-- **Autor:** [Seu Nome Completo]
+- **Autor:** Daniel Almeida
 - **Ticket:** #704 (SecureBank Pro)
 - **Tema:** Modularização, Modificadores de Acesso e Funções Amigas em C++
 
