@@ -1,104 +1,24 @@
-# **Projeto Avaliativo 4: Modularização, Modificadores de Acesso e Funções Amigas - C++**
+# Projeto 4 — Módulo de Auditoria de Transações Bancárias (SecureBank Pro)
 
-## **Objetivo**
+Implementação em C++ do módulo de auditoria financeira utilizando modularização (`.h` e `.cpp`) e controle de visibilidade (`private`, `protected` e `public`) e funções amigas (`friend`).
 
-Desenvolver um projeto prático em C++ que consolide os conhecimentos sobre modularização, modificadores de acesso (public, private, protected) e funções amigas. O tema escolhido terá utilidade prática para a vivência dos alunos de Análise e Desenvolvimento de Sistemas, reforçando conceitos fundamentais e sua aplicação no desenvolvimento de software.
+## Estrutura do Projeto
 
----
+- `docs/Diagrama_Auditoria_UML.png`: Diagrama de classes UML com notação de visibilidade (`-`, `#`, `+`) e relação de amizade (`<<friend>>`).
+- `src/ContaBancaria.h` / `src/ContaBancaria.cpp`: Definição e implementação da conta bancária (`titular` e `cpf` privados; `saldo` protegido).
+- `src/Transacao.h` / `src/Transacao.cpp`: Definição da transação financeira (`valor` e `data` privados) e implementação da função amiga `validarTransacao`.
+- `src/main.cpp`: Orquestração da simulação de auditoria com cenários de aprovação e bloqueio.
 
-# 🎟️ Ticket #704: Módulo de Auditoria de Transações Bancárias (C++)
+## Justificativa Técnica: Uso de `friend` e `protected`
 
-**De:** CTO / Arquiteto de Segurança (Professor)
+### Por que utilizar uma Função Amiga (`friend`) neste caso?
+No contexto bancário do **SecureBank Pro**, o saldo da conta e os detalhes da transação são dados sensíveis que não devem ficar expostos publicamente através de métodos *getters* irrestritos para qualquer componente do sistema. Ao declarar `validarTransacao` como `friend` de `ContaBancaria` e `Transacao`, concede-se acesso direto e controlado exclusivamente ao módulo externo de auditoria para validar a legitimidade da operação sem quebrar o encapsulamento perante o restante da aplicação.
 
-**Para:** Desenvolvedor Backend (Alunos)
+### Por que `saldo` é `protected`?
+O atributo `saldo` foi definido como `protected` na classe `ContaBancaria` para impedir o acesso externo direto, mantendo-o acessível às futuras subclasses especializadas (como contas de investimento ou poupança) que herdem de `ContaBancaria` e precisem operar diretamente sobre o saldo.
 
-**Projeto:** SecureBank Pro
+## Compilação e Execução
 
-**Status:** `To Do` | **Prioridade:** `Crítica`
-
-##  Contexto
-
-Olá, time! No setor bancário, a integridade dos dados é nossa maior prioridade. Atualmente, temos o desafio de permitir que um sistema externo de **Auditoria** verifique se uma transação financeira é legítima, sem que os detalhes sensíveis da conta do cliente fiquem expostos para o resto do sistema.
-
-Nesta sprint, utilizaremos o conceito de **Funções Amigas (`friend`)** para dar permissão especial de acesso ao módulo de auditoria, e o modificador **`protected`** para organizar nossa hierarquia de contas, garantindo o encapsulamento exigido pelas normas bancárias.
-
----
-
-##  Critérios de Aceitação 
-
-### 1. Modularização e Encapsulamento
-
-O projeto deve ser estritamente modularizado em arquivos `.h` e `.cpp`.
-
-* **Classe `ContaBancaria`:** * `private`: `string titular` e `string cpf`.
-* `protected`: `double saldo`. (O uso de `protected` permitirá que futuras subclasses de investimento acessem o saldo diretamente).
-* `public`: Construtor e método para exibir dados básicos.
-
-
-* **Classe `Transacao`:**
-* Atributos privados: `double valor` e `string data`.
-
-
-
-### 2. Funções Amigas 
-
-Para validar se uma transação é segura (ex: o valor da transação não pode ser maior que o saldo atual), implemente uma **função amiga** chamada `validarTransacao`.
-
-* Essa função **não** deve ser membro de nenhuma das classes.
-* Ela deve receber como parâmetros um objeto `ContaBancaria` e um objeto `Transacao`.
-* Por ser `friend`, ela terá permissão de ler o `saldo` (da conta) e o `valor` (da transação) para realizar a lógica de auditoria.
-
-### 3. Implementação Técnica
-
-* O arquivo `main.cpp` deve simular a criação de uma conta e uma tentativa de transação, chamando a função amiga para validar o processo.
-
----
-
-##  Estrutura de Arquivos Exigida 
-
-Respeitando o padrão de organização de código e as regras de envio de PRs do repositório:
-
-```text
-Projeto_4/
-│
-├── docs/
-│   └── Diagrama_Auditoria_UML.png  # Diagrama com relações de amizade e visibilidade
-│
-├── src/
-│   ├── ContaBancaria.h / .cpp      # Atributos private/protected
-│   ├── Transacao.h / .cpp          # Atributos private e declaração da friend function
-│   └── main.cpp                    # Orquestração do teste de auditoria
-│
-└── README.md                       # Explicação técnica de por que usar 'friend' neste caso
-
-```
-
----
-
-##  Fluxo de Entrega 
-
-1. **Modelagem:** Crie o diagrama UML destacando os modificadores de acesso: `-` para privado, `#` para protegido e `+` para público.
-2. **Desenvolvimento:** Siga as regras de indentação e nomenclatura do `CONTRIBUTING.md` do repositório.
-3. **Pull Request:** Submeta sua PR com o título: `Projeto_4 - [Seu Nome Completo]`. Na descrição, justifique o uso do modificador `protected` na classe `ContaBancaria`.
-
----
-
-##  Rubrica de Avaliação (Tech Lead Review)
-
-| Critério | Descrição | Pontuação |
-| --- | --- | --- |
-| **Modularização** | Divisão correta entre headers e sources com guardas de inclusão? | 2.5 pts |
-| **Modificadores de Acesso** | Uso correto de `private` para dados sensíveis e `protected` para o saldo? | 2.5 pts |
-| **Função Amiga** | A função `validarTransacao` foi declarada como `friend` e acessa os membros privados sem usar getters? | 3.0 pts |
-| **UML e Boas Práticas** | O diagrama representa fielmente a visibilidade dos atributos e a estrutura do código? | 2.0 pts |
-
-> **Dica de Segurança:** Embora a `friend function` quebre o encapsulamento, ela é uma ferramenta poderosa para acoplar módulos de forma controlada. Use-a apenas quando um acesso externo "íntimo" for estritamente necessário para a lógica de negócio, como em auditorias ou sobrecarga de operadores.
-
-## **Entrega**
-
-1. **Formato:**
-   - Carregue os arquivos no repositório da turma, na subpasta `/Projetos/Projeto_4`.
-   - Inclua o diagrama UML no formato `png` ou `jpg`.
-
-2. **Prazo:**
-   - A entrega deve ser realizada em sete dias.
+```bash
+g++ src/main.cpp src/ContaBancaria.cpp src/Transacao.cpp -o auditoria_app
+./auditoria_app
