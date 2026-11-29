@@ -1,18 +1,18 @@
 #include "Contato.h"
 #include <iostream>
 
-//Construtor parametrizado
-Contato::Contato(std::string nome, std::string telefone) {
+// Construtor parametrizado
+Contato::Contato(const std::string& nome, const std::string& telefone) {
     this->nome = nome;
     this->telefone = telefone;
 }
 
-//Destrutor
+// Destrutor
 Contato::~Contato() {
-    std::cout << "Sistema: encerrando e liberando contato " << this->nome << "!" << std::endl;
+    std::cout << "LOG: Contato " << this->nome << " desalocado da memoria.\n";
 }
 
-//Métodos de exibição
+// Métodos de exibição
 void Contato::imprimirNome() {
     std::cout << "Nome: " << this->nome << std::endl;
 }
