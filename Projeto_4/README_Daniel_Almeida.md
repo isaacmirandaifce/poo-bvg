@@ -12,24 +12,26 @@ O projeto simula um módulo de auditoria bancária. Uma função externa, `valid
 
 ```
 Projeto_4/
-├── README.md                          # Enunciado do professor (não alterado)
-└── PROJETO_4-Daniel_Almeida/          # Esta entrega
-    ├── docs/
-    │   └── Diagrama_Auditoria_UML.png # Diagrama de classes (visibilidade e friend)
-    ├── src/
-    │   ├── ContaBancaria.h            # Declaração da classe (private/protected/public)
-    │   ├── ContaBancaria.cpp          # Implementação do construtor e de exibirDados()
-    │   ├── Transacao.h                # Declaração da classe e da função amiga
-    │   ├── Transacao.cpp              # Implementação de Transacao e de validarTransacao
-    │   └── main.cpp                   # Orquestração do teste de auditoria
-    └── README.md                      # Este arquivo
+│
+├── docs/
+│   └── Diagrama_Auditoria_UML.png   # Diagrama de classes (visibilidade e friend)
+│
+├── src/
+│   ├── ContaBancaria.h              # Declaração da classe (private/protected/public)
+│   ├── ContaBancaria.cpp            # Implementação do construtor e de exibirDados()
+│   ├── Transacao.h                  # Declaração da classe e da função amiga
+│   ├── Transacao.cpp                # Implementação de Transacao e de validarTransacao
+│   └── main.cpp                     # Orquestração do teste de auditoria
+│
+├── README.md                        # Enunciado do professor (não alterado)
+└── README_Daniel_Almeida.md         # Este arquivo
 ```
 
-Dentro da pasta da entrega, a estrutura segue a exigida no enunciado (`docs/`, `src/` e `README.md`). Cada header usa **guardas de inclusão** (`#ifndef` / `#define` / `#endif`) para impedir que seja incluído duas vezes na mesma unidade de compilação.
+A estrutura segue a exigida no enunciado. O `README.md` original do professor foi mantido, e esta documentação está em `README_Daniel_Almeida.md`. Cada header usa **guardas de inclusão** (`#ifndef` / `#define` / `#endif`) para impedir que seja incluído duas vezes na mesma unidade de compilação.
 
 ## Como compilar e executar
 
-A partir da pasta `PROJETO_4-Daniel_Almeida`:
+A partir da pasta `Projeto_4`:
 
 ```bash
 g++ -std=c++17 -Wall -Wextra src/main.cpp src/ContaBancaria.cpp \
