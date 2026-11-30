@@ -93,26 +93,50 @@ Sua entrega será avaliada nos seguintes pilares (Total: 10 pontos):
    - Sete dias
 
 3. **Arquivos Necessários:**
-   - `Pessoa.h`, `Pessoa.cpp`, `main.cpp` (código-fonte).
-   - `Pessoa_UML.png` (diagrama UML).
+   - `src/Contato.h`, `src/Contato.cpp`, `src/main.cpp` (código-fonte).
+   - `docs/Contato_UML.png` (diagrama UML).
 
 
 ---
 
 # Entrega – Daniel Lima
 
-## Estrutura
+## Estrutura final dos arquivos
 
 ```
 Projeto_3/
 ├── docs/
-│   └── Contato_UML.png     # Diagrama UML
+│   └── Contato_UML.png     # Diagrama de classes UML da classe Contato
 ├── src/
-│   ├── Contato.h           # Declaração da classe
-│   ├── Contato.cpp         # Implementação dos métodos
-│   └── main.cpp            # Ponto de entrada, usa std::vector<Contato>
-└── README.md
+│   ├── Contato.h           # Interface: declaração da classe, guardas de inclusão
+│   ├── Contato.cpp         # Implementação: construtor (this->), destrutor com log e métodos
+│   └── main.cpp            # Ponto de entrada: std::vector<Contato>, push_back/emplace_back e laço
+└── README.md               # Enunciado, instruções de compilação e documentação da entrega
 ```
+
+## Diagrama UML
+
+![Diagrama de classes da classe Contato](docs/Contato_UML.png)
+
+O diagrama em `docs/Contato_UML.png` representa a classe `Contato` em três compartimentos:
+
+| Compartimento | Elemento | Visibilidade | Tipo / assinatura C++ |
+| :--- | :--- | :--- | :--- |
+| Nome | `Contato` | — | classe |
+| Atributos | `nome` | `-` privado | `std::string` |
+| Atributos | `telefone` | `-` privado | `std::string` |
+| Métodos | `Contato(nome, telefone)` | `+` público | construtor; parâmetros `const std::string&` |
+| Métodos | `~Contato()` | `+` público | destrutor; emite o log de desalocação |
+| Métodos | `imprimirNome()` | `+` público | retorno `void`; `{query}` = método `const` |
+| Métodos | `imprimirTelefone()` | `+` público | retorno `void`; `{query}` = método `const` |
+
+Legenda: `-` indica membro privado e `+` indica membro público. A marcação `{query}` é a forma UML de dizer que o método não altera o estado do objeto (equivale ao `const` no final da declaração em C++).
+
+## Decisões de implementação
+
+- **Parâmetros por referência constante:** o construtor recebe `const std::string&`, evitando cópias desnecessárias das strings ao chamar o construtor.
+- **`push_back` x `emplace_back`:** os 3 contatos exigidos pelo ticket são inseridos com `push_back()`. Um 4º contato é inserido com `emplace_back()`, que constrói o objeto diretamente dentro do vector, sem criar um temporário. A diferença aparece na saída: cada `push_back` gera um log de destrutor (do temporário), enquanto o `emplace_back` não gera nenhum.
+- **`reserve(4)`:** reserva a capacidade antes das inserções, evitando realocações (e as cópias/destruições extras que elas causariam).
 
 ## Como compilar
 
@@ -128,3 +152,34 @@ g++ src/main.cpp src/Contato.cpp -o crm_app
 ./crm_app        # Linux / macOS
 crm_app.exe      # Windows
 ```
+
+## Saída esperada
+
+```text
+=== Cadastrando contatos ===
+LOG: Contato [Ana Souza - TechNova Ltda] desalocado da memória.
+LOG: Contato [Bruno Lima - Agro Forte S.A.] desalocado da memória.
+LOG: Contato [Carla Mendes - LogiSul Transportes] desalocado da memória.
+
+=== Lista de Contatos B2B ===
+--- Contato 1 ---
+Nome: Ana Souza - TechNova Ltda
+Telefone: (11) 98765-4321
+--- Contato 2 ---
+Nome: Bruno Lima - Agro Forte S.A.
+Telefone: (62) 99876-5432
+--- Contato 3 ---
+Nome: Carla Mendes - LogiSul Transportes
+Telefone: (51) 97654-3210
+--- Contato 4 ---
+Nome: Diego Rocha - Nordeste Energia S.A.
+Telefone: (85) 98123-4567
+
+=== Encerrando o programa ===
+LOG: Contato [Ana Souza - TechNova Ltda] desalocado da memória.
+LOG: Contato [Bruno Lima - Agro Forte S.A.] desalocado da memória.
+LOG: Contato [Carla Mendes - LogiSul Transportes] desalocado da memória.
+LOG: Contato [Diego Rocha - Nordeste Energia S.A.] desalocado da memória.
+```
+
+Os três primeiros logs vêm dos objetos temporários criados pelos `push_back`. Os quatro últimos aparecem quando o `vector` sai de escopo no fim do `main` e destrói cada contato armazenado.

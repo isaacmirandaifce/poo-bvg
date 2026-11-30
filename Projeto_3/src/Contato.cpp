@@ -10,7 +10,9 @@
 // O ponteiro "this" aponta para o objeto atual, então:
 //   this->nome  -> atributo da classe
 //   nome        -> parâmetro recebido
-Contato::Contato(std::string nome, std::string telefone) {
+// Os parâmetros chegam por referência constante, então a única cópia
+// feita é a atribuição ao atributo do objeto.
+Contato::Contato(const std::string& nome, const std::string& telefone) {
     this->nome = nome;
     this->telefone = telefone;
 }

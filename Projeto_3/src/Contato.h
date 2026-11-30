@@ -19,8 +19,11 @@ private:
     std::string telefone;  // Telefone do contato
 
 public:
-    // Construtor parametrizado
-    Contato(std::string nome, std::string telefone);
+    // Construtor parametrizado.
+    // Os parâmetros são recebidos por referência constante (const std::string&):
+    // - "&"     evita copiar a string só para passá-la ao construtor;
+    // - "const" garante que o construtor não altera o valor original.
+    Contato(const std::string& nome, const std::string& telefone);
 
     // Destrutor: chamado automaticamente quando o objeto sai da memória
     ~Contato();
