@@ -105,3 +105,31 @@ Projeto_5/
 | **Arquitetura C++ e UML** | O projeto está totalmente modularizado em `.h`/`.cpp`? O diagrama UML descreve precisamente os modificadores de acesso e a estrutura implementada? | 2.0 pts |
 
 **Aviso do Tech Lead:** Ao trabalhar com Herança Múltipla em C++, fiquem atentos à ordem de chamada dos construtores na lista de inicialização e garantam que não haja colisões de nomes de atributos. Se o código não compilar ou apresentar ambiguidade não tratada, a PR receberá a flag *`changes requested`*. Mantenham o código limpo, limitem o escopo e boa refatoração!
+
+
+# Projeto 5 — Subsistema de Processamento de Telemetria IoT (FleetTrack Pro)
+
+Refatoração em C++ do módulo core de telemetria veicular utilizando **Classes Abstratas**, **Herança Simples e Múltipla (com Herança Virtual)**, **Polimorfismo Dinâmico**, **Sobrecarga de Métodos** e **Gerenciamento Manual de Memória**.
+
+## Estrutura do Projeto
+
+- `docs/Telemetria_Fleet_UML.png`: Diagrama de classes UML representando a hierarquia em diamante, modificadores de visibilidade (`-`, `#`, `+`) e métodos virtuais/sobrecarregados.
+- `src/Dispositivo.h` / `src/Dispositivo.cpp`: Classe base abstrata (`processarDados() = 0`) com atributos protegidos (`idDispositivo`, `timestamp`) e destrutor virtual (`virtual ~Dispositivo()`).
+- `src/SensorGPS.h` / `src/SensorGPS.cpp`: Derivada com herança virtual de `Dispositivo`, validação de coordenadas/timestamp e sobrecarga de `transmitirPayload`.
+- `src/SensorDiagnostico.h` / `src/SensorDiagnostico.cpp`: Derivada com herança virtual de `Dispositivo` para leitura OBD-II (`rpmMotor`, `temperaturaFluido`) e detecção de falhas/alertas.
+- `src/RastreadorAvancado.h` / `src/RastreadorAvancado.cpp`: Fusão via herança múltipla de `SensorGPS` e `SensorDiagnostico` unificando localização e diagnóstico.
+- `src/main.cpp`: Simulação de transmissão estática (sobrecarga), iteração polimórfica via `std::vector<Dispositivo*>`, testes com valores negativos e liberação de memória com `delete`.
+
+## Notas Técnicas de Arquitetura
+
+- **Resolução do Problema do Diamante (`virtual public`):** Como `RastreadorAvancado` herda de `SensorGPS` e `SensorDiagnostico`, ambas as classes intermediárias utilizam `virtual public Dispositivo`. Isso garante uma única instância de `idDispositivo` e `timestamp` na memória e elimina ambiguidade na conversão (*upcast*) para `Dispositivo*`.
+- **Ordem de Inicialização e Escopo:** O construtor de `RastreadorAvancado` inicializa explicitamente a base virtual `Dispositivo` seguida de `SensorGPS` e `SensorDiagnostico`, enquanto `RastreadorAvancado::processarDados()` resolve os escopos das classes-pai sem quebrar o encapsulamento `private`.
+- **Prevenção de Memory Leaks:** A classe base declara `virtual ~Dispositivo()` para assegurar a chamada correta dos destrutores das classes derivadas durante a limpeza do `std::vector<Dispositivo*>`.
+
+## Compilação e Execução
+
+Dentro da pasta `Projeto_5`:
+
+```bash
+g++ -Wall -Wextra src/main.cpp src/Dispositivo.cpp src/SensorGPS.cpp src/SensorDiagnostico.cpp src/RastreadorAvancado.cpp -o telemetria_app
+./telemetria_app
